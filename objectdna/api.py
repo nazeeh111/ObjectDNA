@@ -15,7 +15,8 @@ from fastapi.staticfiles import StaticFiles
 from starlette.background import BackgroundTask
 from pydantic import BaseModel, Field, ConfigDict
 from .inference import reconstruct, ROOT
-from .geometry import sdf, sample_surface
+from .project import evaluate_edit
+from .revisions import annotate, measure
 from .io import read_points, MAX_BYTES
 from .samples import list_samples, get_sample
 from .admission import BoundedBodyMiddleware
@@ -73,12 +74,12 @@ async def bounded_local_request(request: Request, call_next):
 
 
 def add_cad(result):
-    from .cad import mesh_data, shape_stats
+    from .cad import preview
 
     with CAD_LOCK:
-        result["mesh"] = mesh_data(result["spec"])
-        result["metrics"].update(shape_stats(result["spec"]))
-    return result
+        result["mesh"], stats = preview(result["spec"], result["units"])
+    result["metrics"].update(stats)
+    return annotate(result)
 
 
 def save(result):
@@ -207,31 +208,47 @@ def edit(body: Edit):
         result["project_history"] = history + [{"kind": "edited", "spec": copy.deepcopy(spec)}]
         result["spec"] = spec
         cloud = np.array(result["source_points"])
-        obs = np.abs(sdf(cloud, spec))
-        diag = np.linalg.norm([spec["parameters"][k] for k in ("width", "depth", "height")])
-        from scipy.spatial import cKDTree
-
-        rev = cKDTree(cloud).query(sample_surface(spec, 5000, 77))[0]
-        result["metrics"].update(
-            observed_rmse_mm=float(np.sqrt(np.mean(obs**2))) if result["units"] == "mm" else None,
-            chamfer_mm=float((obs.mean() + rev.mean()) / 2) if result["units"] == "mm" else None,
-            observed_support=float(np.mean(obs < diag * 0.012)),
-            surface_coverage=float(np.mean(rev < diag * 0.025)),
-            accepted=False,
-        )
-        result["residuals"] = obs.tolist()
+        result["metrics"], result["residuals"] = evaluate_edit(cloud, spec, result["units"])
         result["provenance"]["edited"] = True
+        # The original rankings describe a different shape. Retain the
+        # record in JSON without marking it selected in the edited preview.
+        if result.get("candidates"):
+            result["initial_candidates"] = result["candidates"]
+        result["candidates"] = []
+        result["runtime_seconds"] = None
         result["uncertainty"] = [
             {
                 "feature": "User edited dimensions",
                 "status": "user specified",
-                "detail": "Edited CAD dimensions are design intent, not newly observed measurements.",
+                "detail": "Edited dimensions record design intent. Compare them with the retained scan.",
             }
-        ] + result["uncertainty"]
-        result["warnings"].append(
-            "Dimensions were edited. Inspect updated residuals against the original scan."
-        )
+        ] + [
+            entry
+            for entry in result["uncertainty"]
+            if entry["feature"]
+            in {"Hidden surfaces and internal features", "Absolute scale", "Source provenance"}
+        ]
+        warning = "Dimensions were edited. Inspect updated distances against the original scan."
+        if warning not in result["warnings"]:
+            result["warnings"].append(warning)
         return save(add_cad(result))
+    except (ValueError, TypeError, KeyError) as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
+@app.get("/api/project/{id}/compare")
+def compare_project(id: str, before: int = 1, after: int | None = None, format: str = "json"):
+    from .revisions import render_report
+
+    result = lookup(id)
+    history = result.get("project_history") or [{"kind": "inferred", "spec": result["spec"]}]
+    try:
+        report = measure(result["source_points"], result["units"], history, before, after)
+        if format == "json":
+            return report
+        if format != "html":
+            raise ValueError("Choose json or html.")
+        return Response(render_report(report), media_type="text/html")
     except (ValueError, TypeError, KeyError) as exc:
         raise HTTPException(422, str(exc)) from exc
 
@@ -297,6 +314,9 @@ def export(id: str, format: str = "step"):
             with CAD_LOCK:
                 export_file(result["spec"], path, format)
         return FileResponse(path, filename=path.name, background=BackgroundTask(folder.cleanup))
+    except ValueError as exc:
+        folder.cleanup()
+        raise HTTPException(422, str(exc)) from exc
     except Exception:
         folder.cleanup()
         raise

@@ -213,3 +213,62 @@ def normalize_points(points, units="mm", reference_extent_mm=None, align=False):
             "removed_points": int((~keep).sum()),
         },
     )
+
+
+def surface_distances(points, spec):
+    """Unsigned distances to the boundary of a validated grammar solid.
+
+    The fitting SDF uses min/max composition. This separate measurement uses
+    finite rectangular patches and bounded cylinders, including inner edges.
+    """
+    p = np.asarray(points, dtype=float)
+    dims = spec["parameters"]
+    w, d, h, t = (dims[k] for k in ("width", "depth", "height", "thickness"))
+    squared = np.full(len(p), np.inf)
+
+    def patch(lo, hi):
+        # A zero-width interval in one axis gives a finite planar rectangle.
+        diff = p - np.clip(p, lo, hi)
+        np.minimum(squared, np.einsum("ij,ij->i", diff, diff), out=squared)
+
+    if spec["family"] == "bracket":
+        for x in (0, w):
+            patch((x, 0, 0), (x, d, t))
+            patch((x, 0, t), (x, t, h))
+        patch((0, 0, 0), (w, d, 0))
+        patch((0, t, t), (w, d, t))
+        patch((0, 0, h), (w, t, h))
+        patch((0, 0, 0), (w, 0, h))
+        patch((0, t, t), (w, t, h))
+        patch((0, d, 0), (w, d, t))
+    else:
+        for x in (0, w):
+            patch((x, 0, 0), (x, d, h))
+        for y in (0, d):
+            patch((0, y, 0), (w, y, h))
+        if spec["family"] == "enclosure":
+            patch((0, 0, 0), (w, d, 0))
+            patch((t, t, t), (w - t, d - t, t))
+            for x in (t, w - t):
+                patch((x, t, t), (x, d - t, h))
+            for y in (t, d - t):
+                patch((t, y, t), (w - t, y, h))
+            # Four strips around the open rim, no lid across the cavity.
+            for x in (0, w - t):
+                patch((x, 0, h), (x + t, d, h))
+            for y in (0, d - t):
+                patch((t, y, h), (w - t, y + t, h))
+        else:
+            xy = p[:, :2]
+            z = p[:, 2]
+            dz = z - np.clip(z, 0, h)
+            flat = np.clip(xy, [0, 0], [w, d])
+            cap = np.sum((xy - flat) ** 2, axis=1) + np.minimum(z**2, (z - h) ** 2)
+            for hole in spec.get("holes", []):
+                radial = np.linalg.norm(xy - [hole["x"], hole["y"]], axis=1) - hole["radius"]
+                # A projection inside a bore cannot land on a cap. Its rim
+                # already belongs to the bounded cylindrical wall.
+                cap[radial < 0] = np.inf
+                np.minimum(squared, radial**2 + dz**2, out=squared)
+            np.minimum(squared, cap, out=squared)
+    return np.sqrt(squared)

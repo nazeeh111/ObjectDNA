@@ -26,7 +26,7 @@ include = ["objectdna*"]
 testpaths = ["tests"]
 
 [tool.setuptools.package-data]
-objectdna = ["assets/*", "assets/**/*", "assets/**/**/*", "assets/**/**/**/*"]
+objectdna = ["comparison.html", "assets/*", "assets/**/*", "assets/**/**/*", "assets/**/**/**/*"]
 
 [project.urls]
 Repository = "https://github.com/nazeeh111/ObjectDNA"

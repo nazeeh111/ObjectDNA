@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ObjectDNA · Surface comparison · $before to $after</title>
+<style>
+:root { --ink:#182c30; --muted:#445b5e; --paper:#f5f3ea; --rule:#c5cdc6; --teal:#006552; --amber:#914409; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums; }
+main { max-width:1080px; padding:0 clamp(16px,4vw,48px) 36px; margin:auto; }
+header,.scale { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+header { padding:23px 0 18px; border-bottom:1px solid var(--ink); }
+header strong { letter-spacing:-.05em; font-size:23px; }
+header span, .tag { text-transform:uppercase; color:var(--teal); letter-spacing:.1em; font:600 12px/1.4 ui-monospace,monospace; }
+h1,h2,p { margin:0; }
+h1 { font:normal clamp(32px,5.1vw,63px)/1.07 Georgia,serif; letter-spacing:-.03em; margin:14px 0; }
+h2 { font-size:21px; margin-bottom:6px; letter-spacing:-.03em; }
+p { color:var(--muted); max-width:78ch; }
+.intro { padding:30px 0 24px; }
+section { padding:22px 0; border-top:1px solid var(--rule); }
+.columns { display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,4vw,48px); }
+.columns section { min-width:0; }
+table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; table-layout:fixed; }
+td,th { text-align:right; padding:9px 2px; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
+th { font-weight:600; }
+th:first-child { text-align:left; width:31%; }
+th[scope=col] { font-size:12px; font-weight:500; color:var(--muted); }
+tr.changed { background:#dfebe1; color:#004d40; }
+.row { display:grid; grid-template-columns:112px 1fr 92px; gap:16px; align-items:center; margin:17px 0; }
+.row b { font-size:14px; }
+.row strong { text-align:right; font:600 19px/1.2 ui-monospace,monospace; }
+.track { background:#d8ded8; }
+.track div { min-height:17px; background:var(--teal); }
+#bar-a { background:repeating-linear-gradient(120deg,#914409,#914409 6px,#b46424 6px,#b46424 8px); }
+.scale { margin-top:18px; }
+.scale output { font:600 14px/1.5 ui-monospace,monospace; color:var(--teal); }
+input { width:100%; margin:5px 0; height:36px; cursor:pointer; accent-color:var(--teal); }
+button { min-height:40px; border:1px solid var(--teal); color:var(--teal); background:transparent; border-radius:4px; padding:7px 11px; font:inherit; font-size:14px; cursor:pointer; }
+button:hover { background:#dfebe1; }
+:focus-visible { outline:3px solid var(--amber); outline-offset:3px; }
+#movement { margin-top:14px; color:var(--ink); font-size:17px; }
+footer { padding-top:22px; border-top:1px solid var(--ink); font-size:14px; }
+@media(max-width:720px){
+  .columns { display:block; }
+  .row { grid-template-columns:82px 1fr 60px; gap:7px; }
+  .row strong { font-size:16px; }
+  table { font-size:13px; }
+  .scale label { flex-basis:100%; }
+}
+@media print { input,button { display:none; } section { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<main>
+<header><strong>ObjectDNA</strong><span>Surface comparison</span></header>
+<div class="intro">
+<p class="tag">$family_a · $before &nbsp; → &nbsp; $family_b · $after</p>
+<h1>How closely does each design follow the scan?</h1>
+<p>The $count scan points stayed fixed. In the second design, $closer are closer to the surface, $farther are farther away and $same have the same distance.</p>
+</div>
+<section aria-labelledby="cutoff">
+<h2 id="cutoff">Points within a shared distance</h2>
+<p>Try a smaller or larger cutoff for both revisions. The scale stays tied to the diagonal of the first design in the project.</p>
+<div class="scale">
+<label for="threshold">Distance cutoff</label>
+<output id="limit" for="threshold">$radius $unit · 1.2%</output>
+<button id="reset" type="button">Reset to 1.2%</button>
+</div>
+<input id="threshold" type="range" min="1" max="24" value="12" aria-describedby="limit">
+<div class="row"><b>Revision $before</b><div class="track" aria-hidden="true"><div id="bar-a" style="width:$width_a%"></div></div><strong id="a">$first</strong></div>
+<div class="row"><b>Revision $after</b><div class="track" aria-hidden="true"><div id="bar-b" style="width:$width_b%"></div></div><strong id="b">$last</strong></div>
+<p id="movement" role="status">$lost left the cutoff. $gained entered it.</p>
+</section>
+<div class="columns">
+<section aria-labelledby="parameters">
+<h2 id="parameters">Design dimensions</h2>
+<p>Values in $unit. Highlighted rows changed.</p>
+<table aria-labelledby="parameters">
+<thead><tr><th scope="col">Feature</th><th scope="col">Rev $before</th><th scope="col">Rev $after</th><th scope="col">Change</th></tr></thead>
+<tbody>$rows</tbody>
+</table>
+</section>
+<section aria-labelledby="distance">
+<h2 id="distance">Distance to the surface</h2>
+<p>Unsigned Euclidean distances in $unit.</p>
+<table aria-labelledby="distance">
+<thead><tr><th scope="col">Measure</th><th scope="col">Rev $before</th><th scope="col">Rev $after</th></tr></thead>
+<tbody>$measures</tbody>
+</table>
+</section>
+</div>
+<footer><p>Distances use the analytic boundary, including bore rims and inside corners. The cutoff is a review aid. It cannot establish a manufacturing tolerance or reveal hidden surfaces. This page includes design dimensions and summary counts. It omits scan coordinates, filenames and source hashes.</p></footer>
+</main>
+<script id="data" type="application/json">$sweep</script>
+<script>
+const el=id=>document.getElementById(id);
+const samples=JSON.parse(el('data').textContent);
+const slider=el('threshold');
+const total=Number('$count'.replaceAll(',',''));
+function redraw(){
+  const tick=Number(slider.value);
+  const [limit,a,b,lost,gained]=samples[tick-1];
+  const label=Number(limit.toPrecision(6))+' $unit · '+(tick/10).toFixed(1)+'%';
+  el('limit').textContent=label;
+  slider.setAttribute('aria-valuetext',label+' of the initial design diagonal');
+  for(const [name,n] of [['a',a],['b',b]]){
+    el(name).textContent=n.toLocaleString('en-US');
+    el('bar-'+name).style.width=(100*n/total)+'%';
+  }
+  el('movement').textContent=lost+' left the cutoff. '+gained+' entered it.';
+}
+slider.addEventListener('input',redraw);
+el('reset').addEventListener('click',()=>{slider.value='12';redraw();});
+redraw();
+</script>
+</body>
+</html>

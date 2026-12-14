@@ -130,19 +130,35 @@ def mesh_data(spec: dict, tolerance: float = 0.1) -> dict:
         or tolerance <= 0
     ):
         raise ValueError("Mesh tolerance must be finite and positive")
-    vertices, triangles = build_shape(spec).val().tessellate(float(tolerance), 0.15)
+    return _tessellate(build_shape(spec).val(), tolerance)
+
+
+def _tessellate(shape, tolerance):
+    vertices, triangles = shape.tessellate(float(tolerance), 0.15)
     return {
         "vertices": [[float(v.x), float(v.y), float(v.z)] for v in vertices],
         "faces": [[int(i) for i in face] for face in triangles],
     }
 
 
-def shape_stats(spec: dict) -> dict:
+def shape_stats(spec: dict, units: str = "mm") -> dict:
     """Return kernel validity, solid count, volume and bounding dimensions."""
+    return _stats(build_shape(spec).val(), units)
+
+
+def preview(spec: dict, units: str):
+    """Measure before tessellation can affect kernel bounding-box estimates."""
     shape = build_shape(spec).val()
+    stats = _stats(shape, units)
+    return _tessellate(shape, 0.1), stats
+
+
+def _stats(shape, units):
+    if units not in ("mm", "relative"):
+        raise ValueError("Expected mm or relative units")
     bounds = shape.BoundingBox()
     valid = bool(shape.isValid())
-    return {
+    stats = {
         "validity": valid,
         "valid": valid,
         "volume_mm3": float(shape.Volume()),
@@ -153,6 +169,11 @@ def shape_stats(spec: dict) -> dict:
             "size": [float(bounds.xlen), float(bounds.ylen), float(bounds.zlen)],
         },
     }
+    if units == "relative":
+        stats["volume_relative3"] = stats["volume_mm3"]
+        stats["bounds_relative"] = stats["bounds_mm"]
+        stats["volume_mm3"] = stats["bounds_mm"] = None
+    return stats
 
 
 def cadquery_script(spec: dict) -> str:
@@ -215,14 +236,42 @@ def export_file(spec: dict, path: str | Path, format: str) -> Path:
     if kind not in {"STEP", "STL", "PY", "JSON"}:
         raise ValueError("Export format must be STEP, STL, PY or JSON")
     target = Path(path)
-    if target.exists():
+    if target.exists() or target.is_symlink():
         raise FileExistsError(f"Export already exists: {target}. Choose a new destination.")
+    from .project import write_exclusive
+
     if kind == "PY":
-        target.write_text(cadquery_script(clean), encoding="utf-8")
+        data = cadquery_script(clean).encode("utf-8")
     elif kind == "JSON":
-        target.write_text(json.dumps(clean, indent=2, allow_nan=False) + "\n", encoding="utf-8")
+        data = (json.dumps(clean, indent=2, allow_nan=False) + "\n").encode("utf-8")
     else:
-        cq.exporters.export(_build_clean(clean), str(target), exportType=kind)
-    if not target.is_file() or target.stat().st_size == 0:
-        raise ValueError("Export did not produce a nonempty file")
+        import tempfile
+
+        with tempfile.TemporaryDirectory(prefix="objectdna-cad-") as folder:
+            path = Path(folder) / ("part." + kind.lower())
+            workplane = _build_clean(clean)
+            cq.exporters.export(workplane, str(path), exportType=kind)
+            if not path.is_file() or path.stat().st_size == 0:
+                raise ValueError("Export did not produce a nonempty file")
+            if kind == "STEP":
+                _verify_step(path, workplane.val())
+            data = path.read_bytes()
+    write_exclusive(target, data)
     return target
+
+
+def _verify_step(path, source):
+    """Read the exchange file back through the same kernel before publishing."""
+    try:
+        imported = cq.importers.importStep(str(path))
+        shapes = imported.vals()
+        if len(shapes) != 1 or not shapes[0].isValid() or len(shapes[0].Solids()) != 1:
+            raise ValueError("expected one valid solid")
+        old, new = source.BoundingBox(), shapes[0].BoundingBox()
+        for attr in ("xmin", "xmax", "ymin", "ymax", "zmin", "zmax"):
+            if not math.isclose(getattr(old, attr), getattr(new, attr), abs_tol=1e-5):
+                raise ValueError("bounds differ")
+        if not math.isclose(source.Volume(), shapes[0].Volume(), rel_tol=1e-7):
+            raise ValueError("volume differs")
+    except Exception as exc:
+        raise ValueError(f"STEP readback failed: {exc}") from exc
