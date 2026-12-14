@@ -63,6 +63,9 @@ try{
  expect(Math.max(...edited.mesh.vertices.map(p=>p[0]))).toBeCloseTo(editedWidth,2);
  expect(edited.metrics.valid).toBe(true);await expect(page.locator('[name="width"]')).toBeFocused();
  await expect(page.locator('#support-status')).toContainText('Hypothesis');
+ await expect(page.locator('#uncertainty')).toContainText('RMS distance changed');
+ expect(await page.evaluate(()=>window.objectDNA.result.surface_comparison.after.revision)).toBe(2);
+ expect(await page.evaluate(()=>window.objectDNA.result.candidates)).toEqual([]);
  checks.push('Dimension edit rebuilt requested width, preserved exact untouched parameters, retained valid solid and marked user-edited hypothesis.');
  await capture('dimension-edit.png');
  const idBeforeReset=await page.evaluate(()=>window.objectDNA.result.id);await page.locator('#reset-edit').click();await awaitResult(idBeforeReset);await pause(800);

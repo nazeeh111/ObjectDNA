@@ -1,3 +1,4 @@
 recursive-include objectdna/assets *
 include LICENSE
 include README.md
+include objectdna/comparison.html

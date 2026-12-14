@@ -269,73 +269,83 @@ def decode_project(data):
     return candidate
 
 
-def restore_project(project):
-    """Recompute geometric evidence. Callers serialize CAD kernel access."""
-    from .cad import validate_spec, mesh_data, shape_stats
-
-    project = decode_project(_dump(project))
-    cloud = validate_points(project["normalized_points"], max_points=6000)
-    spec = validate_spec(project["history"][-1]["spec"])
+def evaluate_edit(cloud, spec, units):
+    """Recompute the existing fitting metrics for every edited or reopened design."""
     obs = np.abs(sdf(cloud, spec))
     diag = np.linalg.norm([spec["parameters"][k] for k in ("width", "depth", "height")])
     rev = cKDTree(cloud).query(sample_surface(spec, 5000, 77))[0]
     metrics = {
-        "observed_rmse_mm": float(np.sqrt(np.mean(obs**2))) if project["units"] == "mm" else None,
-        "chamfer_mm": float((obs.mean() + rev.mean()) / 2) if project["units"] == "mm" else None,
+        "observed_rmse_mm": float(np.sqrt(np.mean(obs**2))) if units == "mm" else None,
+        "chamfer_mm": float((obs.mean() + rev.mean()) / 2) if units == "mm" else None,
         "observed_support": float(np.mean(obs < diag * 0.012)),
         "surface_coverage": float(np.mean(rev < diag * 0.025)),
         "accepted": False,
         "volumetric_iou": None,
         "dimensional_error_mm": None,
     }
-    metrics.update(shape_stats(spec))
+    return metrics, obs.tolist()
+
+
+def restore_project(project):
+    """Recompute geometric evidence. Callers serialize CAD kernel access."""
+    from .cad import validate_spec, preview
+    from .revisions import annotate
+
+    project = decode_project(_dump(project))
+    cloud = validate_points(project["normalized_points"], max_points=6000)
+    spec = validate_spec(project["history"][-1]["spec"])
+    metrics, residuals = evaluate_edit(cloud, spec, project["units"])
+    mesh, stats = preview(spec, project["units"])
+    metrics.update(stats)
     provenance = copy.deepcopy(project["provenance"])
     provenance.update(
         project_reopened=True,
         normalized_points_sha256=project["normalized_points_sha256"],
         edited=len(project["history"]) > 1,
     )
-    return {
-        "spec": spec,
-        "source_points": cloud.tolist(),
-        "units": project["units"],
-        "project_source_sha256": project["project_sha256"],
-        "metrics": metrics,
-        "mesh": mesh_data(spec),
-        "residuals": obs.tolist(),
-        "project_history": project["history"],
-        "provenance": provenance,
-        "candidates": [],
-        "runtime_seconds": None,
-        "uncertainty": [
-            {
-                "feature": "Initial construction",
-                "status": "inferred",
-                "detail": "Recorded initial hypothesis; its original inference was not rerun.",
-            }
-        ]
-        + (
-            [
+    return annotate(
+        {
+            "spec": spec,
+            "source_points": cloud.tolist(),
+            "units": project["units"],
+            "project_source_sha256": project["project_sha256"],
+            "metrics": metrics,
+            "mesh": mesh,
+            "residuals": residuals,
+            "project_history": project["history"],
+            "provenance": provenance,
+            "candidates": [],
+            "runtime_seconds": None,
+            "uncertainty": [
                 {
-                    "feature": "Edited dimensions",
-                    "status": "user specified",
-                    "detail": "Saved edits are design intent, not new observations.",
+                    "feature": "Initial construction",
+                    "status": "inferred",
+                    "detail": "Recorded initial hypothesis; its original inference was not rerun.",
                 }
             ]
-            if len(project["history"]) > 1
-            else []
-        )
-        + [
-            {
-                "feature": "Source provenance",
-                "status": "unknown",
-                "detail": "Project data and source provenance are not authenticated; review the source overlay.",
-            }
-        ],
-        "warnings": [
-            "Geometry and residuals were recomputed; saved acceptance and candidate rankings were not trusted."
-        ],
-    }
+            + (
+                [
+                    {
+                        "feature": "Edited dimensions",
+                        "status": "user specified",
+                        "detail": "Saved edits are design intent, not new observations.",
+                    }
+                ]
+                if len(project["history"]) > 1
+                else []
+            )
+            + [
+                {
+                    "feature": "Source provenance",
+                    "status": "unknown",
+                    "detail": "Project data and source provenance are not authenticated; review the source overlay.",
+                }
+            ],
+            "warnings": [
+                "Geometry and residuals were recomputed; saved acceptance and candidate rankings were not trusted."
+            ],
+        }
+    )
 
 
 def encode_project(result):

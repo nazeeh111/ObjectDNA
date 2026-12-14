@@ -17,6 +17,8 @@ flowchart LR
   F --> K[Exact CadQuery solid validation]
   K --> W[3D workbench / dimension edits]
   W --> X[STEP + STL + editable source + evidence]
+  W --> M[Analytic boundary distances]
+  M --> P[Matched revision comparison]
 ```
 
 ## Modules and contracts
@@ -46,3 +48,22 @@ Outer surfaces have observational support. Template choice, wall uniformity, and
 No paid APIs, remote inference, uploads, telemetry, credential storage or model-generated code execution. This is a local workstation tool, not a hardened multi-tenant service. Do not expose the server publicly. Maximum import size is 25 MiB, input point count 200,000, fitting points 6,000, holes 16 and session history 24 results. Exact operations are serialized because kernel behavior across concurrent requests must not be assumed safe.
 
 STEP preserves analytic geometry; CadQuery/Python and parameter JSON preserve editable construction intent. Fresh-process STEP readback uses the same kernel and is not an independent CAD-system interoperability result.
+
+## Revision evidence
+
+The original fitting function combines signed residuals with minimum and maximum operators. This preserves the selection and training behavior used by the historical studies. Near a cut or inside corner, the magnitude can underestimate Euclidean distance. The new comparison computes a second quantity after fitting. It uses every retained point in the same coordinate frame for each chosen design.
+
+For brackets and enclosures, project each point onto every finite face rectangle by clamping all three coordinates to its bounds. One axis is constant on each patch. Take the smallest distance. For blocks, test the four exterior walls and both end caps. Discard cap projections inside a bore. A bore with radius `r` and height `h` contributes squared distance `(radial_distance - r)² + (z - clamp(z, 0, h))²`. The endpoints include both rims. Validation confines disjoint bores to the block interior.
+
+[OpenCascade shape distance](https://dev.opencascade.org/doc/refman/html/class_b_rep_extrema___dist_shape_shape.html) provides a separate numerical check against compounds of actual CAD faces. [Open3D distance queries](https://www.open3d.org/docs/release/tutorial/geometry/distance_queries.html) support broader triangle-mesh workflows. [Fusion mesh conversion](https://help.autodesk.com/view/fusion360/ENU/?contextId=MESH-CONVERT-TO-SOLID) covers additional modeling choices. The three supported templates permit direct measurements without choosing a tessellation density. These measurements are one-sided. Excellent distances on a visible face do not constrain the unseen back.
+
+`GET /api/project/{id}/compare?before=1&after=2` and `project-compare` return `objectdna.comparison/v1`. Omit `after` to inspect the last revision. Add `format=html` on the API or `--html FILE` at the command line for a self-contained summary. Each `support_sweep` row gives the cutoff, before and after counts strictly below it, then lost and gained counts. The 24 levels span 0.1% to 2.4% of the initial design diagonal. The original inference support heuristic uses its candidate’s own diagonal. Pointwise changes within 64 binary64 machine epsilons times the initial diagonal are grouped as unchanged. The cutoff is an exploratory display scale.
+
+Relative projects retain relative units. For these results only, `volume_mm3` and `bounds_mm` are now null. Consumers should read `volume_relative3` and `bounds_relative` instead. Saved project v1 history and normalized coordinates are unchanged. Original rankings accompany edits as `initial_candidates`, with no active inferred selection.
+
+The preview measures and tessellates the same validated solid. STEP publication stages a new file and reads it back through the same kernel. It checks one valid solid, all six bounds within 0.00001 mm absolute or 1e-9 relative, and volume within 1e-7 relative. Matching bounds and volume cannot certify every feature or interoperability with another CAD system. [CadQuery’s interchange guide](https://cadquery.readthedocs.io/en/latest/importexport.html) explains why editable construction parameters travel separately in the project and generated Python.
+
+
+### Bore correspondence
+
+The project format stores through-bores as center coordinates and radius, without persistent feature IDs. A valid block cannot contain two bores at one center. The comparison table keys each radius by its exact stored `(x, y)` pair. Reordering is immaterial. A changed radius at the same center has a numeric difference. Unmatched centers receive separate rows with a dash for the absent value. The reader does not infer a translation from list position or proximity. The JSON retains both original parameter lists.

@@ -1,0 +1,245 @@
+{
+  "scope": "Local synthetic bracket reconstruction, width edit and reopen. API only.",
+  "python": "3.12.13",
+  "packages": {
+    "cadquery": "2.6.1",
+    "numpy": "2.5.4",
+    "scipy": "1.18.1",
+    "fastapi": "0.162.0"
+  },
+  "source_sha256": {
+    "api.py": "71f1928e97d1fce7b83b29dfc70c6b5109cc749ae20fff69721186a67dfc87f8",
+    "cad.py": "b424634b76152404307d404d0f64b6192bc8c2a2828f79106bf9000974d0227b",
+    "geometry.py": "30156918aebaaf5b12700c51ef75ed5f0fb281b345abdb11b86db3ed27259d96",
+    "inference.py": "8b117382705c6328a8375f50b8470ba8fa5046ce916972d85af05c4778bd80e3",
+    "project.py": "74adde3f391dab829c3f2f305d2e8d9bf33fd7b00395f628d37ac9eab6d99e58",
+    "revisions.py": "c1e9d4adc1ed358ab1da8755df856267e98a2a3515f4d2badbc6f5768103b015",
+    "samples.py": "f4f5d02ccaf427fdae1837d46aca332b6d02eee0cd1638a0ca5179c43e8e8959",
+    "comparison.html": "3f07e6b69dab63be87a8371d76a884fefbb89d79dabe14f0c3cfafcdd7986ce1"
+  },
+  "html_sha256": "7c6a61665f2c4b2ccbb47fb23ece97b5e2c2e2d2234ae87ca2e58f1138ef1f5f",
+  "initial_candidates_retained": 6,
+  "active_candidates_after_edit": [],
+  "inference_seconds_after_edit": null,
+  "accepted_after_edit": false,
+  "reopened_comparison_identical": true,
+  "comparison": {
+    "schema": "objectdna.comparison/v1",
+    "normalized_points_sha256": "f3e83533ae6e54c4e772183811f877246d66a5ed56fefb81ad959232a2d5b266",
+    "point_count": 2392,
+    "units": "mm",
+    "radius": 1.251641177694946,
+    "support_sweep": [
+      [
+        0.10430343147457885,
+        1121,
+        1074,
+        47,
+        0
+      ],
+      [
+        0.2086068629491577,
+        1899,
+        1834,
+        65,
+        0
+      ],
+      [
+        0.3129102944237365,
+        2312,
+        2249,
+        63,
+        0
+      ],
+      [
+        0.4172137258983154,
+        2379,
+        2322,
+        57,
+        0
+      ],
+      [
+        0.5215171573728943,
+        2388,
+        2335,
+        53,
+        0
+      ],
+      [
+        0.625820588847473,
+        2389,
+        2338,
+        51,
+        0
+      ],
+      [
+        0.7301240203220519,
+        2389,
+        2342,
+        47,
+        0
+      ],
+      [
+        0.8344274517966308,
+        2389,
+        2343,
+        46,
+        0
+      ],
+      [
+        0.9387308832712096,
+        2389,
+        2345,
+        44,
+        0
+      ],
+      [
+        1.0430343147457886,
+        2389,
+        2350,
+        39,
+        0
+      ],
+      [
+        1.147337746220367,
+        2389,
+        2355,
+        34,
+        0
+      ],
+      [
+        1.251641177694946,
+        2389,
+        2358,
+        31,
+        0
+      ],
+      [
+        1.3559446091695249,
+        2389,
+        2359,
+        30,
+        0
+      ],
+      [
+        1.4602480406441039,
+        2391,
+        2362,
+        29,
+        0
+      ],
+      [
+        1.5645514721186826,
+        2391,
+        2362,
+        29,
+        0
+      ],
+      [
+        1.6688549035932616,
+        2391,
+        2363,
+        28,
+        0
+      ],
+      [
+        1.7731583350678404,
+        2391,
+        2366,
+        25,
+        0
+      ],
+      [
+        1.8774617665424191,
+        2391,
+        2371,
+        20,
+        0
+      ],
+      [
+        1.981765198016998,
+        2391,
+        2373,
+        18,
+        0
+      ],
+      [
+        2.086068629491577,
+        2391,
+        2376,
+        15,
+        0
+      ],
+      [
+        2.1903720609661557,
+        2391,
+        2379,
+        12,
+        0
+      ],
+      [
+        2.294675492440734,
+        2391,
+        2383,
+        8,
+        0
+      ],
+      [
+        2.398978923915313,
+        2391,
+        2387,
+        4,
+        0
+      ],
+      [
+        2.503282355389892,
+        2391,
+        2388,
+        3,
+        0
+      ]
+    ],
+    "before": {
+      "revision": 1,
+      "spec": {
+        "family": "bracket",
+        "parameters": {
+          "width": 80.07472084740138,
+          "depth": 50.181966247804326,
+          "height": 44.14765182982143,
+          "thickness": 5.181228181971121
+        },
+        "holes": []
+      },
+      "rms": 0.19820476336645504,
+      "median": 0.1128886273909053,
+      "p95": 0.29102034419499323,
+      "maximum": 5.5435637600730425,
+      "within_radius": 2389
+    },
+    "after": {
+      "revision": 2,
+      "spec": {
+        "family": "bracket",
+        "parameters": {
+          "width": 90.0,
+          "depth": 50.181966247804326,
+          "height": 44.14765182982143,
+          "thickness": 5.181228181971121
+        },
+        "holes": []
+      },
+      "rms": 0.3214836006920679,
+      "median": 0.11996300183480457,
+      "p95": 0.3305761679120584,
+      "maximum": 5.5435637600730425,
+      "within_radius": 2358
+    },
+    "closer": 1,
+    "farther": 70,
+    "unchanged": 2321,
+    "gained": 0,
+    "lost": 31,
+    "scope": "Unsigned point-to-boundary distances. The fixed radius is 1.2% of the initial design diagonal. This comparison measures retained observations only, without estimating hidden geometry or manufacturing tolerance."
+  }
+}

@@ -4,7 +4,7 @@
   <p><a href="https://github.com/nazeeh111/ObjectDNA/actions/workflows/ci.yml"><img src="https://github.com/nazeeh111/ObjectDNA/actions/workflows/ci.yml/badge.svg?branch=main" alt="ObjectDNA validation workflow" /></a></p>
   <p><strong>From scan evidence to editable CAD.</strong></p>
   <p>A local 3D workbench for simple engineering parts, with learned parameter proposals,<br/>explicit uncertainty, and analytic STEP export.</p>
-  <p><a href="#quickstart">Quickstart</a> · <a href="docs/assets/walkthrough.mp4">Watch the demo</a> · <a href="results/EXPERIMENTS.md">Experiments</a> · <a href="docs/ARCHITECTURE.md">Architecture</a></p>
+  <p><a href="#quickstart">Quickstart</a> · <a href="#compare-two-designs-on-one-scan">Compare designs</a> · <a href="docs/assets/walkthrough.mp4">Watch the demo</a> · <a href="results/EXPERIMENTS.md">Experiments</a> · <a href="docs/ARCHITECTURE.md">Architecture</a></p>
 </div>
 
 <picture>
@@ -12,7 +12,7 @@
   <img src="docs/presentation/scan-to-edit.png" alt="Actual synthetic bracket scan and fitted CAD at 80.075 mm width beside the same points and an edited 90 mm solid. The edit becomes a user-specified hypothesis; exported STEP and generated CadQuery reopen as one valid solid." width="100%">
 </picture>
 
-**Keep the evidence. Change the design intent.** In this actual current-source journey, editing width from 80.075 to 90 mm leaves all 2,392 retained scan points unchanged. A fresh context reopens the project; the downloaded STEP and generated CadQuery independently rebuild the edited solid. [Inspect the complete worked example, editable model and exact checks](docs/presentation/README.md).
+**Keep the evidence. Change the design intent.** The archived [3809e47 bracket walkthrough](docs/presentation/README.md) records the original browser journey, editable model and STEP checks. A [fresh local API capture](docs/presentation/revision/capture.json) repeated the 80.075 → 90 mm width edit on all 2,392 points. The revised design has no active fit candidates. [Download the interactive comparison](docs/presentation/revision/comparison.html) and open it locally to inspect how many points left the shared cutoff.
 
 <details>
 <summary>Recorded original workbench walkthrough</summary>
@@ -49,7 +49,7 @@ objectdna serve
 
 Open [**http://127.0.0.1:8768**](http://127.0.0.1:8768). The tested environment is Apple Silicon macOS, Python 3.12.13, and CadQuery 2.6.1. Python dependencies download during installation; inference itself needs no network connection. On Windows, activate the environment with `.venv\Scripts\Activate.ps1`; Windows execution is not yet verified.
 
-Prefer `uv`? Replace the environment/install commands with `uv venv --python 3.12`, activation, `uv pip install -r requirements-tested.txt`, and `uv pip install --no-deps -e .`. The [portable wheel](https://github.com/nazeeh111/ObjectDNA/releases/download/v0.1.0/objectdna-0.1.0-py3-none-any.whl) includes the same workbench, models, and samples; install it after the tested requirements instead of the editable package.
+Prefer `uv`? Replace the environment/install commands with `uv venv --python 3.12`, activation, `uv pip install -r requirements-tested.txt`, and `uv pip install --no-deps -e .`. The [portable wheel](https://github.com/nazeeh111/ObjectDNA/releases/download/v0.1.0/objectdna-0.1.0-py3-none-any.whl) includes an earlier workbench, models and samples. The revision comparison requires the current source installation.
 
 CadQuery's native dependencies can make the first import slow. Later requests reuse the running process. Use `objectdna serve --port 8770` if port 8768 is occupied. The server binds to loopback and is intended for local workstation use.
 
@@ -68,6 +68,27 @@ objectdna project-export revised.json --format step --out revised.step
 ```
 
 Each output file is published exclusively and will not replace an existing path. Projects must be finite JSON, at most 25 MiB and 6,000 normalized points, with at most 128 history entries; archives and pickles are not accepted. Local HTTP requests are limited to 26 MiB total, including multipart framing and all fields, whether or not Content-Length is supplied. This is a per-request bound, not a concurrency or upload-time guarantee. Model version information is recorded when available, but model-weight digests are not inferred. A valid solid or a low residual is not proof of accuracy or fabrication readiness.
+
+### Compare two designs on one scan
+
+The [saved bracket](docs/presentation/edited-project.json) contains the fitted dimensions and a 90 mm design revision. From a current source installation, run the following in the repository root.
+
+```sh
+objectdna project-compare docs/presentation/edited-project.json --html bracket-review.html
+```
+
+Open the new HTML file locally. Move the distance cutoff with the arrow keys. Both revisions use **the same 2,392 points and the same cutoff**. Choose other entries with `--before 2 --after 3` on a longer history. Revision numbers start at 1. The command prints JSON even when you omit `--html`.
+
+| Stored bracket | Fitted design | Width edit |
+|---|---:|---:|
+| Width | 80.075 mm | 90.000 mm |
+| RMS distance to the analytic boundary | 0.1982 mm | 0.3215 mm |
+| 95th percentile distance | 0.2910 mm | 0.3306 mm |
+| Points closer than 1.25164 mm | 2,389 | 2,358 |
+
+The wider design puts 31 observations outside the original cutoff and brings none inside. That can be intentional. The cutoff is 1.2% of the **initial** design diagonal and has no manufacturing significance. Unseen surfaces have no measured support in this comparison.
+
+**Review evidence** in the workbench includes this geometric comparison after each edit. Its main fit residual still uses the original approximation. See [distance definitions and readback checks](docs/ARCHITECTURE.md#revision-evidence). The HTML contains design dimensions and aggregate counts. It omits scan coordinates, filenames and hashes. JSON also identifies the retained point set by digest. Review either file before sharing.
 
 ### Reconstruct, inspect, edit
 

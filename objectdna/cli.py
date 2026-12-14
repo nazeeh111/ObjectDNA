@@ -67,6 +67,13 @@ def main():
         "project-open", help="Validate/recompute a saved project and print evidence JSON"
     )
     opened.add_argument("project", type=Path)
+    compared = sub.add_parser("project-compare", help="Compare two revisions on the same scan")
+    compared.add_argument("project", type=Path)
+    compared.add_argument("--before", type=int, default=1, help="Reference revision, starting at 1")
+    compared.add_argument(
+        "--after", type=int, help="Revised design, defaults to the latest revision"
+    )
+    compared.add_argument("--html", type=Path, help="Save an offline comparison to a new HTML file")
     edited = sub.add_parser("project-edit", help="Apply a data-only spec and save a new project")
     edited.add_argument("project", type=Path)
     edited.add_argument("--spec", type=Path, required=True)
@@ -122,6 +129,20 @@ def main():
                 print(json.dumps({"project": str(args.out), "units": result["units"]}))
             else:
                 project = decode_project(read_bounded(args.project, MAX_PROJECT_BYTES))
+                if args.command == "project-compare":
+                    from .revisions import measure, render_report
+
+                    report = measure(
+                        project["normalized_points"],
+                        project["units"],
+                        project["history"],
+                        args.before,
+                        args.after,
+                    )
+                    if args.html:
+                        write_exclusive(args.html, render_report(report))
+                    print(json.dumps(report, allow_nan=False))
+                    return
                 if args.command == "project-edit":
                     spec = validate_spec(parse_data(read_bounded(args.spec, 65536)))
                     if len(project["history"]) >= 128:
@@ -142,6 +163,7 @@ def main():
                                 "units": result["units"],
                                 "spec": result["spec"],
                                 "metrics": result["metrics"],
+                                "surface_comparison": result["surface_comparison"],
                                 "provenance": result["provenance"],
                                 "history": result["project_history"],
                             },
@@ -168,6 +190,7 @@ def main():
                                     "units": result["units"],
                                     "spec": result["spec"],
                                     "metrics": result["metrics"],
+                                    "surface_comparison": result["surface_comparison"],
                                     "provenance": result["provenance"],
                                 },
                                 allow_nan=False,
@@ -191,6 +214,7 @@ def main():
         from .io import read_points, MAX_BYTES
         from .inference import reconstruct
         from .cad import export_file, shape_stats
+        from .revisions import annotate
 
         try:
             with args.input.open("rb") as stream:
@@ -207,7 +231,8 @@ def main():
                 ranker_path=args.models / "ranker.json" if args.models else None,
                 proposal_path=args.models / "proposal.json" if args.models else None,
             )
-            result["metrics"].update(shape_stats(result["spec"]))
+            result["metrics"].update(shape_stats(result["spec"], result["units"]))
+            annotate(result)
             import hashlib
 
             result["provenance"].update(
