@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>ObjectDNA · Surface comparison · 1 to 2</title>
+<style>
+:root { --ink:#182c30; --muted:#445b5e; --paper:#f5f3ea; --rule:#c5cdc6; --teal:#006552; --amber:#914409; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:var(--paper); font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; font-variant-numeric:tabular-nums; }
+main { max-width:1080px; padding:0 clamp(16px,4vw,48px) 36px; margin:auto; }
+header,.scale { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+header { padding:23px 0 18px; border-bottom:1px solid var(--ink); }
+header strong { letter-spacing:-.05em; font-size:23px; }
+header span, .tag { text-transform:uppercase; color:var(--teal); letter-spacing:.1em; font:600 12px/1.4 ui-monospace,monospace; }
+h1,h2,p { margin:0; }
+h1 { font:normal clamp(32px,5.1vw,63px)/1.07 Georgia,serif; letter-spacing:-.03em; margin:14px 0; }
+h2 { font-size:21px; margin-bottom:6px; letter-spacing:-.03em; }
+p { color:var(--muted); max-width:78ch; }
+.intro { padding:30px 0 24px; }
+section { padding:22px 0; border-top:1px solid var(--rule); }
+.columns { display:grid; grid-template-columns:1fr 1fr; gap:clamp(20px,4vw,48px); }
+.columns section { min-width:0; }
+table { width:100%; border-collapse:collapse; margin-top:12px; font-size:14px; table-layout:fixed; }
+td,th { text-align:right; padding:9px 2px; border-bottom:1px solid var(--rule); overflow-wrap:anywhere; }
+th { font-weight:600; }
+th:first-child { text-align:left; width:31%; }
+th[scope=col] { font-size:12px; font-weight:500; color:var(--muted); }
+tr.changed { background:#dfebe1; color:#004d40; }
+.row { display:grid; grid-template-columns:112px 1fr 92px; gap:16px; align-items:center; margin:17px 0; }
+.row b { font-size:14px; }
+.row strong { text-align:right; font:600 19px/1.2 ui-monospace,monospace; }
+.track { background:#d8ded8; }
+.track div { min-height:17px; background:var(--teal); }
+#bar-a { background:repeating-linear-gradient(120deg,#914409,#914409 6px,#b46424 6px,#b46424 8px); }
+.scale { margin-top:18px; }
+.scale output { font:600 14px/1.5 ui-monospace,monospace; color:var(--teal); }
+input { width:100%; margin:5px 0; height:36px; cursor:pointer; accent-color:var(--teal); }
+button { min-height:40px; border:1px solid var(--teal); color:var(--teal); background:transparent; border-radius:4px; padding:7px 11px; font:inherit; font-size:14px; cursor:pointer; }
+button:hover { background:#dfebe1; }
+:focus-visible { outline:3px solid var(--amber); outline-offset:3px; }
+#movement { margin-top:14px; color:var(--ink); font-size:17px; }
+footer { padding-top:22px; border-top:1px solid var(--ink); font-size:14px; }
+@media(max-width:720px){
+  .columns { display:block; }
+  .row { grid-template-columns:82px 1fr 60px; gap:7px; }
+  .row strong { font-size:16px; }
+  table { font-size:13px; }
+  .scale label { flex-basis:100%; }
+}
+@media print { input,button { display:none; } section { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<main>
+<header><strong>ObjectDNA</strong><span>Surface comparison</span></header>
+<div class="intro">
+<p class="tag">bracket · 1 &nbsp; → &nbsp; bracket · 2</p>
+<h1>How closely does each design follow the scan?</h1>
+<p>The 2,392 scan points stayed fixed. In the second design, 1 are closer to the surface, 70 are farther away and 2321 have the same distance.</p>
+</div>
+<section aria-labelledby="cutoff">
+<h2 id="cutoff">Points within a shared distance</h2>
+<p>Try a smaller or larger cutoff for both revisions. The scale stays tied to the diagonal of the first design in the project.</p>
+<div class="scale">
+<label for="threshold">Distance cutoff</label>
+<output id="limit" for="threshold">1.25164 mm · 1.2%</output>
+<button id="reset" type="button">Reset to 1.2%</button>
+</div>
+<input id="threshold" type="range" min="1" max="24" value="12" aria-describedby="limit">
+<div class="row"><b>Revision 1</b><div class="track" aria-hidden="true"><div id="bar-a" style="width:99.87458193979933%"></div></div><strong id="a">2,389</strong></div>
+<div class="row"><b>Revision 2</b><div class="track" aria-hidden="true"><div id="bar-b" style="width:98.57859531772576%"></div></div><strong id="b">2,358</strong></div>
+<p id="movement" role="status">31 left the cutoff. 0 entered it.</p>
+</section>
+<div class="columns">
+<section aria-labelledby="parameters">
+<h2 id="parameters">Design dimensions</h2>
+<p>Values in mm. Highlighted rows changed.</p>
+<table aria-labelledby="parameters">
+<thead><tr><th scope="col">Feature</th><th scope="col">Rev 1</th><th scope="col">Rev 2</th><th scope="col">Change</th></tr></thead>
+<tbody><tr class="changed"><th scope="row">Width</th><td>80.0747</td><td>90</td><td>+9.92528</td></tr><tr class=""><th scope="row">Depth</th><td>50.182</td><td>50.182</td><td>0</td></tr><tr class=""><th scope="row">Height</th><td>44.1477</td><td>44.1477</td><td>0</td></tr><tr class=""><th scope="row">Thickness</th><td>5.18123</td><td>5.18123</td><td>0</td></tr></tbody>
+</table>
+
+</section>
+<section aria-labelledby="distance">
+<h2 id="distance">Distance to the surface</h2>
+<p>Unsigned Euclidean distances in mm.</p>
+<table aria-labelledby="distance">
+<thead><tr><th scope="col">Measure</th><th scope="col">Rev 1</th><th scope="col">Rev 2</th></tr></thead>
+<tbody><tr><th scope="row">RMS</th><td>0.198205</td><td>0.321484</td></tr><tr><th scope="row">Median</th><td>0.112889</td><td>0.119963</td></tr><tr><th scope="row">95th percentile</th><td>0.29102</td><td>0.330576</td></tr><tr><th scope="row">Maximum</th><td>5.54356</td><td>5.54356</td></tr></tbody>
+</table>
+</section>
+</div>
+<footer><p>Distances use the analytic boundary, including bore rims and inside corners. The cutoff is a review aid. It cannot establish a manufacturing tolerance or reveal hidden surfaces. This page includes design dimensions and summary counts. It omits scan coordinates, filenames and source hashes.</p></footer>
+</main>
+<script id="data" type="application/json">[[0.10430343147457885,1121,1074,47,0],[0.2086068629491577,1899,1834,65,0],[0.3129102944237365,2312,2249,63,0],[0.4172137258983154,2379,2322,57,0],[0.5215171573728943,2388,2335,53,0],[0.625820588847473,2389,2338,51,0],[0.7301240203220519,2389,2342,47,0],[0.8344274517966308,2389,2343,46,0],[0.9387308832712096,2389,2345,44,0],[1.0430343147457886,2389,2350,39,0],[1.147337746220367,2389,2355,34,0],[1.251641177694946,2389,2358,31,0],[1.3559446091695249,2389,2359,30,0],[1.4602480406441039,2391,2362,29,0],[1.5645514721186826,2391,2362,29,0],[1.6688549035932616,2391,2363,28,0],[1.7731583350678404,2391,2366,25,0],[1.8774617665424191,2391,2371,20,0],[1.981765198016998,2391,2373,18,0],[2.086068629491577,2391,2376,15,0],[2.1903720609661557,2391,2379,12,0],[2.294675492440734,2391,2383,8,0],[2.398978923915313,2391,2387,4,0],[2.503282355389892,2391,2388,3,0]]</script>
+<script>
+const el=id=>document.getElementById(id);
+const samples=JSON.parse(el('data').textContent);
+const slider=el('threshold');
+const total=Number('2,392'.replaceAll(',',''));
+function redraw(){
+  const tick=Number(slider.value);
+  const [limit,a,b,lost,gained]=samples[tick-1];
+  const label=Number(limit.toPrecision(6))+' mm · '+(tick/10).toFixed(1)+'%';
+  el('limit').textContent=label;
+  slider.setAttribute('aria-valuetext',label+' of the initial design diagonal');
+  for(const [name,n] of [['a',a],['b',b]]){
+    el(name).textContent=n.toLocaleString('en-US');
+    el('bar-'+name).style.width=(100*n/total)+'%';
+  }
+  el('movement').textContent=lost+' left the cutoff. '+gained+' entered it.';
+}
+slider.addEventListener('input',redraw);
+el('reset').addEventListener('click',()=>{slider.value='12';redraw();});
+redraw();
+</script>
+</body>
+</html>

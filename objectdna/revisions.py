@@ -102,9 +102,16 @@ def _dimensions(spec):
     dims = dict(spec["parameters"])
     if spec["family"] == "block":
         dims.pop("thickness")
-    for index, hole in enumerate(spec["holes"], start=1):
-        for key in ("x", "y", "radius"):
-            dims[f"Bore {index} · {key}"] = hole[key]
+
+    # A validated block has disjoint bores and no persistent feature IDs.
+    # Match a cross-section by its exact centre. A new centre is a separate
+    # row, never an inferred translation of a feature at the same list index.
+    def coordinate(value):
+        return str(int(value)) if value == int(value) else repr(float(value))
+
+    for hole in sorted(spec["holes"], key=lambda item: (item["x"], item["y"])):
+        x, y = coordinate(hole["x"]), coordinate(hole["y"])
+        dims[f"Bore ({x}, {y}) · radius"] = hole["radius"]
     return dims
 
 
@@ -159,6 +166,12 @@ def render_report(report):
         farther=report["farther"],
         same=report["unchanged"],
         rows="".join(rows),
+        bore_note=(
+            "<p>Bores match only at the same (x, y) centre, regardless of list order. "
+            "A dash means no matching centre. Separate rows do not imply movement.</p>"
+            if a["spec"]["holes"] or b["spec"]["holes"]
+            else ""
+        ),
         measures="".join(measures),
         sweep=sweep.replace("<", "\\u003c").replace(">", "\\u003e"),
     ).encode("utf-8")

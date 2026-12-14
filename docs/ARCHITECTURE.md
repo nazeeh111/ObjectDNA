@@ -62,3 +62,8 @@ For brackets and enclosures, project each point onto every finite face rectangle
 Relative projects retain relative units. For these results only, `volume_mm3` and `bounds_mm` are now null. Consumers should read `volume_relative3` and `bounds_relative` instead. Saved project v1 history and normalized coordinates are unchanged. Original rankings accompany edits as `initial_candidates`, with no active inferred selection.
 
 The preview measures and tessellates the same validated solid. STEP publication stages a new file and reads it back through the same kernel. It checks one valid solid, all six bounds within 0.00001 mm absolute or 1e-9 relative, and volume within 1e-7 relative. Matching bounds and volume cannot certify every feature or interoperability with another CAD system. [CadQuery’s interchange guide](https://cadquery.readthedocs.io/en/latest/importexport.html) explains why editable construction parameters travel separately in the project and generated Python.
+
+
+### Bore correspondence
+
+The project format stores through-bores as center coordinates and radius, without persistent feature IDs. A valid block cannot contain two bores at one center. The comparison table keys each radius by its exact stored `(x, y)` pair. Reordering is immaterial. A changed radius at the same center has a numeric difference. Unmatched centers receive separate rows with a dash for the absent value. The reader does not infer a translation from list position or proximity. The JSON retains both original parameter lists.

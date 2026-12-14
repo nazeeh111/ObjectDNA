@@ -12,7 +12,7 @@
   <img src="docs/presentation/scan-to-edit.png" alt="Actual synthetic bracket scan and fitted CAD at 80.075 mm width beside the same points and an edited 90 mm solid. The edit becomes a user-specified hypothesis; exported STEP and generated CadQuery reopen as one valid solid." width="100%">
 </picture>
 
-**Keep the evidence. Change the design intent.** In this actual current-source journey, editing width from 80.075 to 90 mm leaves all 2,392 retained scan points unchanged. A fresh context reopens the project; the downloaded STEP and generated CadQuery independently rebuild the edited solid. [Inspect the complete worked example, editable model and exact checks](docs/presentation/README.md).
+**Keep the evidence. Change the design intent.** The archived [3809e47 bracket walkthrough](docs/presentation/README.md) records the original browser journey, editable model and STEP checks. A [fresh local API capture](docs/presentation/revision/capture.json) repeated the 80.075 → 90 mm width edit on all 2,392 points. The revised design has no active fit candidates. [Download the interactive comparison](docs/presentation/revision/comparison.html) and open it locally to inspect how many points left the shared cutoff.
 
 <details>
 <summary>Recorded original workbench walkthrough</summary>

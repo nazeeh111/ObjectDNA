@@ -41,5 +41,23 @@ try{
     const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
     expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>[n.target,n.failureSummary])])).toEqual([]);
   }
+  const holes=[{x:20,y:15,radius:5},{x:45,y:17,radius:7}];
+  let id=result.id;
+  for (const layout of [holes,[...holes].reverse(),[holes[1]]]) {
+    const spec={family:'block',parameters:{width:60,depth:40,height:30,thickness:4},holes:layout};
+    const response=await context.request.post(base+'/api/edit',{data:{id,spec}});
+    expect(response.ok()).toBe(true);
+    id=(await response.json()).id;
+  }
+  await page.setViewportSize({width:320,height:780});
+  const comparisons=base+'/api/project/'+id+'/compare?format=html&before=3&after=';
+  await page.goto(comparisons+'4');
+  await expect(page.locator('tr.changed')).toHaveCount(0);
+  await page.goto(comparisons+'5');
+  await expect(page.locator('tr.changed')).toHaveCount(1);
+  await expect(page.locator('tr.changed')).toContainText('Bore (20, 15)');
+  await expect(page.locator('tr.changed td').last()).toHaveText('—');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBe(320);
+  await page.screenshot({path:path.join(output,'comparison-bores-320.png'),fullPage:true});
   expect(errors).toEqual([]);
 }finally{await browser.close();}

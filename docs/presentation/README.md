@@ -1,14 +1,28 @@
 # An edit is intent, not another measurement
 
-This actual local ObjectDNA journey starts with the bundled, explicitly synthetic bracket. The known-family construction hypothesis fits the prealigned points; an intentional width change then produces a different valid solid. The source cloud stays fixed. The workbench correctly withdraws acceptance after editing.
+The archived browser journey from `3809e47e6d3c6efc4be4ec457c1075d81f5db59f` starts with the bundled, explicitly synthetic bracket. The known-family construction hypothesis fits the prealigned points; an intentional width change then produces a different valid solid. The source cloud stays fixed. The workbench correctly withdraws acceptance after editing.
 
 ![Actual retained bracket points and CadQuery preview geometry before and after a 90 mm width edit. The points do not change; the edited model becomes a user-specified hypothesis.](scan-to-edit.png)
 
 [Open the full desktop workspace](edited-workspace.png) · [Phone workspace](edited-workspace-mobile.png) · [Download the complete recorded example](worked-example.zip) · [Editable saved project](edited-project.json)
 
+## Replay the edit with the comparison reader
+
+A fresh [in-process API capture](revision/capture.json) uses the same bundled synthetic bracket. The fitted design and edited solid share 2,392 observations. At 1.251641 mm, the count strictly inside the radius falls from 2,389 to 2,358. Surface RMS rises from 0.198205 to 0.321484 mm. Reopening the saved project reproduces the complete comparison. Download [comparison.html](revision/comparison.html) with **Download raw file** and open it locally. The slider changes the common cutoff for both revisions.
+
+The edited result keeps six **initial** candidates as history, has no active candidates and reports no new inference time. The archived workspace images and edited evidence below predate that distinction. Their fitting residual uses a different distance rule. The fresh capture is an HTTP application test with the actual CAD kernel. It does not include new screenshots.
+
+Run from a source checkout with the test dependencies installed. The destination must be new.
+
+```sh
+python -m tools.capture_revision bracket-review
+```
+
+The [capture script](../../tools/capture_revision.py) reconstructs, edits, downloads, reopens and compares the project. It saves runtime versions, source hashes and the standalone report digest. Its Python 3.12.13 run used CadQuery 2.6.1. The [figure](scan-to-edit.png) and [original archive](worked-example.zip) retain the earlier execution.
+
 ## Scan evidence and a construction hypothesis
 
-The current public source `3809e47e6d3c6efc4be4ec457c1075d81f5db59f` ran locally on Python 3.12.13 with the exact tested dependency pins, including CadQuery 2.6.1. The actual browser chose the synthetic bracket fixture with known millimetre scale, dense proposals, geometric ranking and refinement. The frame is prealigned, with X width, Y depth and Z height. No new training, private scan, provider or expensive study was used.
+The archived source `3809e47e6d3c6efc4be4ec457c1075d81f5db59f` ran locally on Python 3.12.13 with the exact tested dependency pins, including CadQuery 2.6.1. The actual browser chose the synthetic bracket fixture with known millimetre scale, dense proposals, geometric ranking and refinement. The frame is prealigned, with X width, Y depth and Z height. No new training, private scan, provider or expensive study was used.
 
 The original fixture has 2,400 points; normalization retained 2,392 and recorded eight removed points. The initial fitted width was **80.0747208474 mm**, against a procedural nominal width of 80 mm. This is one synthetic fixture, not a new accuracy estimate. Approximate analytic CSG residual RMS was **0.1982047634 mm**. That residual is not caliper error, exact shortest-surface distance or physical reconstruction accuracy. Full points, transform, proposal identity, mesh and diagnostics are retained in [initial evidence](initial-evidence.json).
 
@@ -51,4 +65,4 @@ The same session selected the licensed porcelain-tray sample. Its flared walls a
 
 ObjectDNA supports only prealigned orthogonal brackets, uniform-wall open enclosures and drilled blocks with Z-axis bores. Optional PCA may swap or flip axes. Unknown scale blocks metric exports. Arbitrary surfaces, threads, fillets, assemblies and unseen features remain outside scope. See the complete [setup and methods](../../README.md), [architecture](../ARCHITECTURE.md), [validation](../VALIDATION.md) and existing frozen [experiments](../../results/EXPERIMENTS.md).
 
-This work adds presentation and reproducible example artifacts. The expert workspace, inference, trained weights, source inputs and export implementation remain unchanged. Original source and synthetic assets are MIT. CadQuery/OpenCascade and other dependencies retain their own licenses; processed Google data remain CC BY 4.0. No new algorithm, physical accuracy, model convergence or fabrication-readiness claim is introduced.
+The original browser capture used the archived workspace. The API capture above exercises the new revision comparison using the same synthetic sample. Original source and synthetic assets are MIT. CadQuery/OpenCascade and other dependencies retain their own licenses; processed Google data remain CC BY 4.0. No new algorithm, physical accuracy, model convergence or fabrication-readiness claim is introduced.

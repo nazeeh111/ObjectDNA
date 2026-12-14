@@ -138,3 +138,60 @@ def test_late_publication_collision_preserves_first_writer(tmp_path):
     with patch.object(cad.cq.exporters, "export", side_effect=late), pytest.raises(FileExistsError):
         cad.export_file(spec("bracket"), target, "STEP")
     assert target.read_bytes() == b"other writer"
+
+
+def test_bore_report_matches_exact_centers_without_inferred_motion():
+    import copy
+    import re
+
+    points = decode_project(EXAMPLE.read_bytes())["normalized_points"]
+    initial = spec("block")
+    other = copy.deepcopy(initial)
+    other["holes"].reverse()
+
+    def review():
+        report = measure(points, "mm", [{"spec": initial}, {"spec": other}])
+        page = render_report(report).decode()
+        assert "regardless of list order" in page
+        return report, re.findall(r'<tr class="changed">(.+?)</tr>', page)
+
+    reordered, changes = review()
+    assert reordered["unchanged"] == 2392
+    assert changes == []
+    first = cad.build_shape(initial).val()
+    second = cad.build_shape(other).val()
+    assert second.Volume() == pytest.approx(first.Volume())
+    other["holes"].pop()
+    _, changes = review()
+    assert changes == ['<th scope="row">Bore (20, 15) · radius</th><td>5</td><td>—</td><td>—</td>']
+    assert cad.build_shape(other).val().Volume() - first.Volume() == pytest.approx(30 * np.pi * 25)
+    other["holes"][0]["radius"] = 8
+    _, changes = review()
+    assert len(changes) == 2
+    assert "Bore (45, 17)" in changes[1] and "<td>+1</td>" in changes[1]
+    other["holes"][0]["x"] = 45.00000001
+    _, changes = review()
+    assert len(changes) == 3
+    assert "45.00000001" in changes[-1]
+    assert all(row.endswith("<td>—</td>") for row in changes)
+
+
+def test_retained_api_capture_matches_the_saved_bracket():
+    import hashlib
+    import json
+
+    folder = EXAMPLE.parent / "revision"
+    evidence = json.loads((folder / "capture.json").read_bytes())
+    page = (folder / "comparison.html").read_bytes()
+    assert hashlib.sha256(page).hexdigest() == evidence["html_sha256"]
+    assert evidence["active_candidates_after_edit"] == []
+    assert evidence["inference_seconds_after_edit"] is None
+    assert evidence["initial_candidates_retained"] > 0
+    assert evidence["accepted_after_edit"] is False
+    assert evidence["reopened_comparison_identical"]
+    project = decode_project(EXAMPLE.read_bytes())
+    report = measure(project["normalized_points"], project["units"], project["history"])
+    assert evidence["comparison"]["normalized_points_sha256"] == report["normalized_points_sha256"]
+    for side in ("before", "after"):
+        assert evidence["comparison"][side]["spec"] == report[side]["spec"]
+        assert evidence["comparison"][side]["rms"] == pytest.approx(report[side]["rms"])
