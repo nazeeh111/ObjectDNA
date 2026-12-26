@@ -53,6 +53,18 @@ Prefer `uv`? Replace the environment/install commands with `uv venv --python 3.1
 
 CadQuery's native dependencies can make the first import slow. Later requests reuse the running process. Use `objectdna serve --port 8770` if port 8768 is occupied. The server binds to loopback and is intended for local workstation use.
 
+### Fit a PLY or OBJ scan
+
+Scanners and mesh tools usually export PLY or OBJ rather than plain XYZ text. This script saves the bundled synthetic bracket as a binary PLY point cloud and as an OBJ file, reads both back through ObjectDNA's importer, and checks that each fit matches the original XYZ fit.
+
+After the Quickstart install above, from the repository root:
+
+```bash
+python3 examples/ply_obj_scan_fit.py
+```
+
+A passing run ends with `PASS: PLY and OBJ imports fit the same bracket as the XYZ scan`. Agreement across formats checks import consistency. It does not establish dimensional accuracy on a physical scan.
+
 ### Save and reopen a project
 
 Use **Save project** to download a bounded, data-only JSON project containing the retained normalized points, units and recorded transform, source identity when available, model provenance and edit history. **Open project** validates it and rebuilds the solid, mesh and residuals. The evidence-summary JSON in the export dialog is a separate artifact and is not reopenable as a project. Reopening does not rerun inference or trust saved acceptance; it presents the initial hypothesis and user edits separately. For recalibration, re-import the original scan: normalized points cannot recover the original capture. Digests detect accidental changes but are not signatures or proof of provenance.
